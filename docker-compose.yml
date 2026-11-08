@@ -130,6 +130,6 @@ services:
     volumes:
       - /srv/homelab/jellyfin/config:/config
       - /srv/homelab/jellyfin/cache:/cache
-      - /srv/homelab/media:/media
+      - /srv/homelab/media:/media:rslave
 
     restart: unless-stopped
