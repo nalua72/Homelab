@@ -1,133 +1,177 @@
-# 🏠 Homelab Media Stack
+# Homelab
 
-Este repositorio contiene un stack completo de aplicaciones de medios, gestionadas por Docker Compose y conectadas a ProtonVPN mediante Gluetun.  
+Repositorio de configuración y documentación de los servicios que forman el homelab doméstico.
 
-Stack incluye:
+El proyecto utiliza Docker Compose para gestionar aplicaciones independientes. Los archivos fuente y la documentación se mantienen en Git y GitHub desde la máquina de desarrollo. Los servicios se despliegan en el servidor Debian de producción.
 
-- Gluetun (VPN)
-- qBittorrent (cliente torrent)
-- Sonarr (gestión de series)
-- Radarr (gestión de películas)
-- Prowlarr (indexadores de torrents)
-- Jellyfin (media server)
+## 1. Infraestructura
 
----
+| Máquina | Función |
+|---|---|
+| `devtop` | Desarrollo, edición de configuraciones y control de versiones |
+| `debian-media` | Servidor de producción y ejecución de contenedores Docker |
 
-## 📁 Estructura de carpetas en `$HOME/homelab`
+El servidor de producción utiliza almacenamiento persistente separado de los archivos de configuración del repositorio.
 
-$HOME/homelab/
-├── gluetun/
-├── qbittorrent/config/
-├── prowlarr/config/
-├── sonarr/config/
-├── radarr/config/
-├── jellyfin/config/
-├── jellyfin/cache/
-├── downloads/
-└── media/
-    ├── movies/
-    └── series/
+- Archivos de despliegue: `/home/jose/Homelab`
+- Datos persistentes: `/srv/homelab`
 
-- **downloads/** → Carpeta donde los torrents se descargan.  
-- **media/** → Carpeta donde Sonarr y Radarr organizan series y películas para Jellyfin.  
-- **config/** → Configuración persistente de cada servicio.  
-- **jellyfin/cache/** → Caché de Jellyfin.  
+## 2. Aplicaciones
 
----
+| Aplicación | Directorio | Descripción |
+|---|---|---|
+| Media | [`media/`](media/README.md) | Gestión y reproducción de películas y series |
+| WireGuard | [`wireguard/`](wireguard/README.md) | Acceso remoto seguro a la LAN doméstica |
 
-## 🔹 Variables de entorno
+Cada aplicación dispone de su propio archivo `compose.yaml` y documentación.
 
-Se deben definir en un fichero `.env` (NO subir a GitHub). Un ejemplo `.env.example`:
+Los stacks son independientes: las operaciones sobre uno no deben afectar al otro.
 
-OPENVPN_USER=protonvpnXXXX
-OPENVPN_PASSWORD=XXXXXXXX
-VPN_COUNTRY=Netherlands
-TZ=Europe/Madrid
-PUID=1000
-PGID=1000
+## 3. Estructura del repositorio
 
----
+```text
+Homelab/
+├── README.md
+├── .gitignore
+├── bootstrap.sh
+├── media/
+│   ├── README.md
+│   └── compose.yaml
+└── wireguard/
+    ├── README.md
+    └── compose.yaml
+```
 
-## 🚀 Levantar el stack
+- `README.md`: documentación general.
+- `.gitignore`: exclusiones de Git, incluidos los archivos de variables y secretos.
+- `bootstrap.sh`: preparación inicial del servidor.
+- `media/`: configuración y documentación del stack multimedia.
+- `wireguard/`: configuración y documentación del servidor VPN.
 
-cd $HOME/projects/homelab-compose
-docker compose up -d
+## 4. Requisitos
 
-Reinicia Docker si es la primera vez:
+En el servidor de producción:
 
-sudo systemctl restart docker
+- Debian.
+- Docker Engine.
+- Docker Compose V2 o compatible.
+- Acceso a los directorios persistentes de `/srv/homelab`.
+- Configuración de red y permisos necesarios para cada aplicación.
 
----
+En la máquina de desarrollo:
 
-## 🌐 Servicios y URLs
+- Git.
+- Docker Engine y Docker Compose para validar los archivos.
+- Acceso al repositorio GitHub.
 
-| Servicio       | URL / Puerto       | Descripción / Configuración básica                          |
-|----------------|-----------------|------------------------------------------------------------|
-| **Jellyfin**   | http://localhost:8096 | Media server. Usuario por defecto: admin / admin. Cambiar en Settings → Users. |
-| **qBittorrent**| http://localhost:8080 | Cliente torrent. Usuario: admin, contraseña: adminadmin. |
-| **Sonarr**     | http://localhost:8989 | Gestión de series, destino: /series. |
-| **Radarr**     | http://localhost:7878 | Gestión de películas, destino: /movies. |
-| **Prowlarr**   | http://localhost:9696 | Gestión de indexadores para Sonarr y Radarr. |
-| **Gluetun VPN**| http://localhost:8080 | Contenedor VPN. Enruta tráfico de qBittorrent, Sonarr, Radarr y Prowlarr. |
+## 5. Variables de entorno y secretos
 
----
+El archivo `.env` se mantiene en la raíz del repositorio de trabajo, pero **no se versiona ni se transfiere desde desarrollo a producción**.
 
-## 🔹 Notas importantes
+El stack Media utiliza variables para configurar, entre otros elementos:
 
-1. Jellyfin está fuera de la VPN → accesible en LAN.  
-2. Todos los demás servicios pasan por VPN.  
-3. Nunca subir `.env` a GitHub.  
-4. Asegúrate de que las carpetas de media y descargas existen y están correctamente mapeadas en `$HOME/homelab`.  
+- Credenciales de ProtonVPN.
+- País del servidor VPN.
+- Zona horaria.
+- UID y GID de los procesos de los contenedores.
 
----
+En producción debe existir su propio `.env`, con los valores correspondientes al servidor.
 
-## ⚡ Configuraciones básicas
+No incluir en Git:
 
-- qBittorrent: WebUI habilitada, carpeta /downloads.  
-- Sonarr / Radarr: Carpeta de destino /series y /movies.  
-- Prowlarr: Añadir indexadores según disponibilidad.  
-- Jellyfin: Escanear bibliotecas, cambiar usuario/contraseña.  
-- Gluetun: Configurar país del servidor VPN y credenciales en .env.  
+- Archivos `.env` reales.
+- Contraseñas, tokens o credenciales.
+- Claves privadas de WireGuard.
+- Perfiles WireGuard `.conf`.
+- Códigos QR de WireGuard.
+- Configuraciones persistentes de las aplicaciones.
 
----
+Los datos persistentes se mantienen fuera del repositorio, bajo `/srv/homelab`.
 
-## 🔹 Integración Sonarr/Radarr con Prowlarr
+## 6. Validación de configuraciones
 
-1. Abre Prowlarr: [http://localhost:9696](http://localhost:9696)  
-2. Añade indexadores (por ejemplo: Jackett, TorrentRSS o indexadores públicos).  
-   - Ve a **Indexers → Add Indexer → Search**  
-   - Introduce tu API key o URL según el indexador elegido.  
-3. Configura Sonarr:  
-   - Ve a **Settings → Indexers → Add → Torznab**  
-   - Introduce la URL y API Key de Prowlarr (`http://prowlarr:9696/prowlarr/api/v1`)  
-   - Guarda cambios y testea conexión.  
-4. Configura Radarr de manera similar:  
-   - **Settings → Indexers → Add → Torznab**  
-   - URL y API Key de Prowlarr  
-5. Ahora cualquier serie/película añadida en Sonarr o Radarr usará automáticamente los indexadores configurados en Prowlarr para buscar torrents.  
+Los archivos Compose deben validarse antes de desplegar cambios.
 
-> 🔹 Nota: Si usas Docker Compose, dentro de la red, la URL de Prowlarr para Sonarr/Radarr puede ser `http://prowlarr:9696` en lugar de `localhost`.
+Desde la raíz del repositorio:
 
----
+```bash
+# Validar Media utilizando el .env de la raíz
+docker compose --env-file .env -f media/compose.yaml config --quiet
 
-## 🔧 Comandos útiles
+# Validar WireGuard
+docker compose -f wireguard/compose.yaml config --quiet
+```
 
-- Levantar stack:  
+Una validación correcta no muestra errores y devuelve código de salida `0`.
 
-docker compose up -d
+La validación no crea ni modifica contenedores.
 
-- Apagar stack:  
+## 7. Operaciones sobre los stacks
 
-docker compose down
+Cada aplicación se administra de forma independiente.
 
-- Ver logs:  
+### Media
 
-docker compose logs -f
+```bash
+docker compose --env-file .env -f media/compose.yaml ps
+docker compose --env-file .env -f media/compose.yaml logs -f
+docker compose --env-file .env -f media/compose.yaml up -d
+docker compose --env-file .env -f media/compose.yaml down
+```
 
-- Reiniciar contenedores:  
+### WireGuard
 
-docker compose restart
+```bash
+docker compose -f wireguard/compose.yaml ps
+docker compose -f wireguard/compose.yaml logs -f
+docker compose -f wireguard/compose.yaml up -d
+docker compose -f wireguard/compose.yaml down
+```
 
----
+Antes de ejecutar `down`, tener en cuenta que se detendrán los servicios del stack correspondiente. No utilizar opciones que eliminen volúmenes persistentes.
 
-Con esto, tu stack está listo para usar y versionar en GitHub, con flujo de torrents automático desde Prowlarr a Sonarr/Radarr → qBittorrent → Jellyfin.
+## 8. Flujo de trabajo y despliegue
+
+El desarrollo y el control de versiones se realizan en `devtop`.
+
+Flujo previsto:
+
+1. Modificar los archivos de la aplicación en desarrollo.
+2. Validar la configuración Compose.
+3. Revisar los cambios con `git diff`.
+4. Registrar los cambios mediante un commit.
+5. Enviar los cambios a GitHub.
+6. Transferir a producción únicamente los archivos necesarios para el despliegue.
+7. Validar la configuración en producción.
+8. Aplicar los cambios exclusivamente al stack afectado.
+9. Comprobar el estado de los contenedores y los servicios.
+
+La transferencia se realizará mediante SSH y `rsync`, evitando copiar archivos `.env`, secretos o datos persistentes.
+
+El procedimiento detallado de despliegue se incorporará cuando terminemos la reorganización del repositorio.
+
+## 9. Preparación inicial del servidor
+
+`bootstrap.sh` contiene las operaciones de preparación inicial del entorno Media:
+
+- Creación del usuario de servicio `media`, si no existe.
+- Creación del grupo `docker`, si no existe.
+- Preparación de directorios para las aplicaciones multimedia.
+- Asignación de propietarios y permisos.
+- Creación de una plantilla `.env.example`, si no existe.
+
+El script no prepara WireGuard ni realiza tareas de actualización de aplicaciones.
+
+**Precaución:** el script aplica `chown -R` y `chmod -R` sobre `/srv/homelab`. No debe ejecutarse sobre un servidor existente sin revisar previamente sus efectos, ya que podría modificar los permisos de configuraciones y datos de otros servicios, incluido WireGuard.
+
+Es un script de inicialización, no un mecanismo de actualización o despliegue.
+
+## 10. Principios de mantenimiento
+
+- Mantener los stacks independientes.
+- No modificar datos persistentes durante una reorganización del repositorio.
+- No almacenar secretos en Git.
+- Validar Compose antes de desplegar.
+- No actualizar imágenes ni cambiar versiones sin una decisión expresa.
+- Realizar copias de seguridad antes de modificar configuraciones críticas.
+- Aplicar los cambios únicamente al servicio afectado.
