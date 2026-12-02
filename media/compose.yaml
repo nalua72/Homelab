@@ -73,6 +73,25 @@ services:
     restart: unless-stopped
 
   # =============================
+  # FlareSolverr (via Gluetun)
+  # =============================
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: flaresolverr
+    network_mode: service:gluetun
+
+    environment:
+      LOG_LEVEL: info
+      LOG_HTML: "false"
+      CAPTCHA_SOLVER: none
+      TZ: ${TZ}
+
+    depends_on:
+      - gluetun
+
+    restart: unless-stopped
+
+  # =============================
   # Sonarr (via VPN)
   # =============================
   sonarr:
