@@ -11,6 +11,7 @@ Permite descargar, organizar y reproducir películas y series. Las aplicaciones 
 | Gluetun | `qmcgaw/gluetun:latest` | Cliente VPN de ProtonVPN |
 | qBittorrent | `linuxserver/qbittorrent:latest` | Cliente de descargas |
 | Prowlarr | `linuxserver/prowlarr:latest` | Gestión de indexadores |
+| FlareSolverr | `ghcr.io/flaresolverr/flaresolverr:latest` | Resolución de desafíos anti-bot para indexadores compatibles |
 | Sonarr | `linuxserver/sonarr:latest` | Gestión de series |
 | Radarr | `linuxserver/radarr:latest` | Gestión de películas |
 | Jellyfin | `linuxserver/jellyfin:latest` | Servidor multimedia |
@@ -25,6 +26,7 @@ Los siguientes servicios comparten el espacio de red del contenedor Gluetun:
 
 - qBittorrent
 - Prowlarr
+- FlareSolverr
 - Sonarr
 - Radarr
 
@@ -46,6 +48,8 @@ Los puertos publicados en el host para las interfaces web son:
 | Sonarr | 8989 |
 | Radarr | 7878 |
 | Prowlarr | 9696 |
+
+FlareSolverr escucha en el puerto `8191` dentro del espacio de red compartido. Ese puerto no está publicado en el host; Prowlarr puede acceder mediante `http://localhost:8191`.
 
 ### 2.2. Jellyfin
 
@@ -154,6 +158,8 @@ http://localhost:9696
 ```
 
 La dirección y el puerto deben configurarse de acuerdo con la integración utilizada y comprobarse mediante la prueba de conexión de cada aplicación.
+
+Para los indexadores que necesiten FlareSolverr, configurar en Prowlarr la URL del proxy como `http://localhost:8191`. FlareSolverr comparte el espacio de red de Gluetun con Prowlarr.
 
 ### 6.2. qBittorrent
 
