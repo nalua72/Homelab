@@ -1,0 +1,14 @@
+services:
+  calibre-web:
+    image: lscr.io/linuxserver/calibre-web:latest
+    container_name: calibre-web
+    environment:
+      PUID: "1001"
+      PGID: "1001"
+      TZ: Europe/Madrid
+    volumes:
+      - /srv/homelab/calibre/config:/config
+      - /srv/homelab/media/calibre:/books
+    ports:
+      - "192.168.1.36:8083:8083"
+    restart: unless-stopped
